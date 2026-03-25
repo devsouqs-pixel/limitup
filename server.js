@@ -13,7 +13,7 @@ app.use(express.json());
 // 1. Firebase Admin Setup
 // ==========================
 // تأكد من وجود ملف serviceAccountKey.json بجانب هذا الملف
-const serviceAccount = require('./serviceAccountKey.json');
+const serviceAccount = JSON.parse(process.env.FIREBASE_CONFIG);
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
@@ -25,9 +25,9 @@ const db = admin.firestore();
 // 2. Cloudflare R2 Setup
 // ==========================
 const s3 = new AWS.S3({
-    endpoint: `https://${process.env.3242da91b552e7d835b128fdb0c20256}.r2.cloudflarestorage.com`,
-    accessKeyId: process.env.b84c0d6ebbd1a5b225f2aa5a920d6034,
-    secretAccessKey: process.env.fdfbf884247274962766702c494f709d818c524695f89915c1b03aec68c9260a,
+    endpoint: `https://${process.env.CF_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    accessKeyId: process.env.CF_ACCESS_KEY_ID,
+    secretAccessKey: process.env.CF_SECRET_ACCESS_KEY,
     signatureVersion: 'v4',
     region: 'auto', // R2 uses 'auto'
 });
