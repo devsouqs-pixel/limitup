@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LimitVault | Enterprise Backup Solutions</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #050505; color: #e0e0e0; }
+        h1, h2, h3, .brand { font-family: 'Space Grotesk', sans-serif; }
+        
+        /* Professional Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #444; }
+
+        /* Background Pattern */
+        .grid-bg {
+            background-image: radial-gradient(#222 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        /* Cards */
+        .card-dark {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            transition: 0.3s;
+        }
+        .card-dark:hover { border-color: #333; }
+
+        /* Buttons */
+        .btn-primary {
+            background: #fff;
+            color: #000;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-primary:hover { background: #ccc; }
+        
+        .btn-ghost {
+            border: 1px solid #333;
+            color: #888;
+        }
+        .btn-ghost:hover { border-color: #fff; color: #fff; }
+
+        /* Security Accent */
+        .accent-green { color: #00ff9d; }
+        .accent-red { color: #ff4d4d; }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="grid-bg min-h-screen">
+
+    <!-- ==================== -->
+    <!-- NAVIGATION -->
+    <!-- ==================== -->
+    <nav class="fixed top-0 w-full z-50 bg-[#050505]/90 backdrop-blur-md border-b border-[#111]">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-white rounded-sm flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-black text-sm"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-white">LimitVault</span>
+            </div>
+            
+            <div id="nav_auth" class="flex items-center gap-4">
+                <button onclick="showAuthModal()" class="btn-ghost px-4 py-2 rounded-sm text-xs tracking-widest uppercase">Login</button>
+                <button onclick="showAuthModal()" class="btn-primary px-4 py-2 rounded-sm text-xs tracking-widest uppercase">Get Started</button>
+            </div>
+            
+            <div id="nav_user" class="hidden items-center gap-4">
+                <button onclick="switchView('dashboard')" class="text-xs text-gray-400 hover:text-white">Dashboard</button>
+                <button onclick="switchView('admin')" id="admin_btn_nav" class="hidden text-xs text-red-400 hover:text-red-300">Admin</button>
+                <div class="w-8 h-8 rounded-full bg-gray-800 overflow-hidden">
+                    <img id="user_avatar" src="" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== -->
+    <!-- LANDING PAGE (Public) -->
+    <!-- ==================== -->
+    <div id="view_landing" class="pt-20">
+        
+        <!-- Hero Section -->
+        <section class="max-w-5xl mx-auto text-center py-20 px-6">
+            <div class="inline-block px-3 py-1 border border-gray-700 rounded-full text-xs text-gray-400 mb-6">
+                ZERO COST UNTIL YOU SELL
+            </div>
+            <h1 class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6">
+                Automated Backup<br>
+                <span class="text-gray-500">For Critical Data.</span>
+            </h1>
+            <p class="text-gray-500 max-w-xl mx-auto mb-10">
+                Enterprise-grade backup automation for developers. Secure, reliable, and lightweight. Protect your server assets with zero configuration overhead.
+            </p>
+            <div class="flex gap-4 justify-center">
+                <button onclick="showAuthModal()" class="btn-primary px-8 py-3 rounded-sm text-sm">Start Free Trial</button>
+                <button class="btn-ghost px-8 py-3 rounded-sm text-sm">Documentation</button>
+            </div>
+        </section>
+
+        <!-- Trust Indicators -->
+        <section class="max-w-5xl mx-auto py-10 border-t border-b border-[#111]">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <p class="text-3xl font-bold text-white">100%</p>
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Secure Storage</p>
+                </div>
+                <div>
+                    <p class="text-3xl font-bold text-white">0ms</p>
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Latency (Cloudflare)</p>
+                </div>
+                <div>
+                    <p class="text-3xl font-bold text-white">AES-256</p>
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Encryption</p>
+                </div>
+                <div>
+                    <p class="text-3xl font-bold text-white">99.9%</p>
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Uptime SLA</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Grid (Selected Features) -->
+        <section class="max-w-6xl mx-auto py-20 px-6">
+            <h2 class="text-2xl font-bold text-white text-center mb-12">Why Developers Trust Us</h2>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="card-dark p-6 rounded-sm">
+                    <i class="fas fa-server text-gray-600 text-xl mb-4"></i>
+                    <h3 class="font-bold text-white mb-2">Real-time Status</h3>
+                    <p class="text-sm text-gray-500">Monitor your server connection status instantly. Know if your agent is active.</p>
+                </div>
+                <!-- Feature 2 -->
+                <div class="card-dark p-6 rounded-sm">
+                    <i class="fas fa-chart-line text-gray-600 text-xl mb-4"></i>
+                    <h3 class="font-bold text-white mb-2">Storage Analytics</h3>
+                    <p class="text-sm text-gray-500">Visual charts for storage usage and backup history over the last 30 days.</p>
+                </div>
+                <!-- Feature 3 -->
+                <div class="card-dark p-6 rounded-sm">
+                    <i class="fas fa-lock text-gray-600 text-xl mb-4"></i>
+                    <h3 class="font-bold text-white mb-2">Data Encryption</h3>
+                    <p class="text-sm text-gray-500">Files are encrypted locally before upload. We cannot read your data.</p>
+                </div>
+                <!-- Feature 4 -->
+                <div class="card-dark p-6 rounded-sm">
+                    <i class="fas fa-cloud-download-alt text-gray-600 text-xl mb-4"></i>
+                    <h3 class="font-bold text-white mb-2">Easy Restore</h3>
+                    <p class="text-sm text-gray-500">Download your backups instantly with one click. No complex tools needed.</p>
+                </div>
+                <!-- Feature 5 -->
+                <div class="card-dark p-6 rounded-sm">
+                    <i class="fas fa-history text-gray-600 text-xl mb-4"></i>
+                    <h3 class="font-bold text-white mb-2">Retention Policies</h3>
+                    <p class="text-sm text-gray-500">Set how long to keep backups. Automatically delete old archives.</p>
+                </div>
+                <!-- Feature 6 -->
+                <div class="card-dark p-6 rounded-sm">
+                    <i class="fas fa-sliders-h text-gray-600 text-xl mb-4"></i>
+                    <h3 class="font-bold text-white mb-2">Custom Schedule</h3>
+                    <p class="text-sm text-gray-500">Schedule backups every 6, 12, or 24 hours. Flexible configuration.</p>
+                </div>
+            </div>
+        </section>
+
+                <!-- Pricing (Updated 3 Tiers) -->
+        <section class="max-w-5xl mx-auto py-20 px-6" id="pricing">
+            <h2 class="text-2xl font-bold text-white text-center mb-2">Choose Your Plan</h2>
+            <p class="text-gray-500 text-sm text-center mb-12">Start free, scale when you are ready.</p>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                
+                <!-- 1. FREE PLAN (The Hook) -->
+                <div class="card-dark p-6 rounded-sm opacity-80">
+                    <p class="text-xs text-gray-500 uppercase mb-1">Free</p>
+                    <p class="text-4xl font-bold text-white mb-4">$0<span class="text-sm text-gray-500">/forever</span></p>
+                    <ul class="space-y-2 text-sm text-gray-500 mb-6">
+                        <li class="flex items-center gap-2"><i class="fas fa-times text-red-500"></i> Manual Backups Only</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-times text-red-500"></i> 500 MB Storage Limit</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-times text-red-500"></i> No Encryption</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-times text-red-500"></i> 1 Backup Slot (Overwrites)</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-times text-red-500"></i> Slow Upload Speed</li>
+                    </ul>
+                    <button onclick="showAuthModal()" class="w-full btn-ghost py-2 rounded-sm text-sm">Start Limited</button>
+                </div>
+
+                <!-- 2. PRO PLAN (The Solution) -->
+                <div class="card-dark p-6 rounded-sm border border-white relative overflow-hidden transform scale-105 shadow-xl">
+                    <div class="absolute top-0 right-0 bg-white text-black text-[10px] px-2 py-1 font-bold">RECOMMENDED</div>
+                    <p class="text-xs text-white uppercase mb-1 font-bold">Pro</p>
+                    <p class="text-4xl font-bold text-white mb-4">$15<span class="text-sm text-gray-500">/mo</span></p>
+                    <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> Automated Backups (Daily)</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> 50 GB Storage</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> AES-256 Encryption</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> 30 Backup History</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> Discord Notifications</li>
+                    </ul>
+                    <button onclick="showAuthModal()" class="w-full btn-primary py-2 rounded-sm text-sm">Upgrade Now</button>
+                </div>
+
+                <!-- 3. ENTERPRISE (The Big Boys) -->
+                <div class="card-dark p-6 rounded-sm opacity-90">
+                    <p class="text-xs text-gray-500 uppercase mb-1">Enterprise</p>
+                    <p class="text-4xl font-bold text-white mb-4">$49<span class="text-sm text-gray-500">/mo</span></p>
+                    <ul class="space-y-2 text-sm text-gray-400 mb-6">
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> Unlimited Servers</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> 500 GB Storage</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> Real-time Sync</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> Priority Support</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check accent-green"></i> Custom Retention</li>
+                    </ul>
+                    <button onclick="showAuthModal()" class="w-full btn-ghost py-2 rounded-sm text-sm">Contact Sales</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-[#111] py-10 text-center text-xs text-gray-600">
+            &copy; 2024 LimitVault. All rights reserved. <br>
+            Provided by Limitless Studios.
+        </footer>
+    </div>
+
+    <!-- ==================== -->
+    <!-- AUTH MODAL -->
+    <!-- ==================== -->
+    <div id="auth_modal" class="fixed inset-0 z-50 bg-black/90 flex items-center justify-center hidden">
+        <div class="bg-[#0a0a0a] border border-[#222] p-8 rounded-sm w-full max-w-sm text-center">
+            <h3 class="text-xl font-bold mb-6">Access Portal</h3>
+            <button onclick="googleLogin()" class="btn-primary w-full py-3 rounded-sm text-sm">
+                <i class="fab fa-google mr-2"></i> Sign in with Google
+            </button>
+            <button onclick="closeAuthModal()" class="text-gray-500 text-xs mt-4 hover:text-white">Cancel</button>
+        </div>
+    </div>
+
+    <!-- ==================== -->
+    <!-- DASHBOARD VIEW (Private) -->
+    <!-- ==================== -->
+    <div id="view_dashboard" class="hidden pt-20 min-h-screen">
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Dashboard</h1>
+                    <p class="text-sm text-gray-500">Welcome back, <span id="dash_user_name">User</span></p>
+                </div>
+                <button onclick="switchView('landing')" class="btn-ghost px-4 py-2 text-xs">Back to Home</button>
+            </div>
+
+            <!-- Top Stats (Features 1-5) -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="card-dark p-4 rounded-sm">
+                    <p class="text-xs text-gray-500 uppercase">Server Status</p>
+                    <p class="text-lg font-bold accent-green mt-1"><i class="fas fa-circle text-[8px] mr-1"></i> Online</p>
+                </div>
+                <div class="card-dark p-4 rounded-sm">
+                    <p class="text-xs text-gray-500 uppercase">Storage Used</p>
+                    <p class="text-lg font-bold text-white mt-1">2.4 GB <span class="text-xs text-gray-500">/ 10 GB</span></p>
+                </div>
+                <div class="card-dark p-4 rounded-sm">
+                    <p class="text-xs text-gray-500 uppercase">Last Backup</p>
+                    <p class="text-lg font-bold text-white mt-1">2 Hours Ago</p>
+                </div>
+                <div class="card-dark p-4 rounded-sm">
+                    <p class="text-xs text-gray-500 uppercase">Plan</p>
+                    <p class="text-lg font-bold text-white mt-1">Free</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                
+                <!-- Main Content: Backups List (Feature 11-21) -->
+                <div class="md:col-span-2 space-y-6">
+                    
+                    <!-- Actions -->
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-lg text-white">Backup Archives</h3>
+                        <button class="btn-primary px-3 py-1.5 rounded-sm text-xs">
+                            <i class="fas fa-play mr-1"></i> Backup Now
+                        </button>
+                    </div>
+
+                    <!-- List -->
+                    <div class="card-dark rounded-sm overflow-hidden">
+                        <table class="w-full text-sm">
+                            <thead class="bg-[#111] border-b border-[#222]">
+                                <tr class="text-gray-500 text-left">
+                                    <th class="p-3 font-medium">Filename</th>
+                                    <th class="p-3 font-medium">Date</th>
+                                    <th class="p-3 font-medium">Size</th>
+                                    <th class="p-3 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="backups_list">
+                                <tr class="border-b border-[#111] hover:bg-[#0f0f0f]">
+                                    <td class="p-3 text-white">
+                                        <i class="fas fa-file-archive mr-2 text-gray-500"></i>
+                                        backup_2023_10_01.zip
+                                    </td>
+                                    <td class="p-3 text-gray-400">Oct 01, 2023</td>
+                                    <td class="p-3 text-gray-400">120 MB</td>
+                                    <td class="p-3 text-right">
+                                        <button class="text-gray-400 hover:text-white mr-2"><i class="fas fa-download"></i></button>
+                                        <button class="text-gray-400 hover:text-red-400"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-[#111] hover:bg-[#0f0f0f]">
+                                    <td class="p-3 text-white">
+                                        <i class="fas fa-file-archive mr-2 text-gray-500"></i>
+                                        backup_2023_09_30.zip
+                                    </td>
+                                    <td class="p-3 text-gray-400">Sep 30, 2023</td>
+                                    <td class="p-3 text-gray-400">118 MB</td>
+                                    <td class="p-3 text-right">
+                                        <button class="text-gray-400 hover:text-white mr-2"><i class="fas fa-download"></i></button>
+                                        <button class="text-gray-400 hover:text-red-400"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sidebar: Settings & Agent (Feature 21-30) -->
+                <div class="space-y-6">
+                    
+                    <!-- Agent Download -->
+                    <div class="card-dark p-5 rounded-sm">
+                        <h3 class="font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fas fa-robot text-gray-500"></i> Connection Agent
+                        </h3>
+                        <p class="text-xs text-gray-500 mb-4">Download and run this script on your VPS to enable backups.</p>
+                        <button class="btn-ghost w-full py-2 text-xs">
+                            <i class="fas fa-download mr-1"></i> Download agent.py
+                        </button>
+                    </div>
+
+                    <!-- API Key -->
+                    <div class="card-dark p-5 rounded-sm">
+                        <h3 class="font-bold text-white mb-2">API Key</h3>
+                        <div class="flex gap-2">
+                            <input type="text" value="sk_live_xxxxxxxxx" readonly class="w-full bg-[#111] border border-[#222] rounded-sm px-2 py-1 text-xs text-gray-400">
+                            <button class="text-gray-400 hover:text-white p-2"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Schedule Settings -->
+                    <div class="card-dark p-5 rounded-sm">
+                        <h3 class="font-bold text-white mb-2">Schedule</h3>
+                        <select class="w-full bg-[#111] border border-[#222] rounded-sm px-2 py-2 text-xs text-gray-400">
+                            <option>Every 6 Hours</option>
+                            <option selected>Every 12 Hours</option>
+                            <option>Every 24 Hours</option>
+                            <option>Manual Only</option>
+                        </select>
+                    </div>
+
+                    <!-- Security -->
+                    <div class="card-dark p-5 rounded-sm">
+                         <h3 class="font-bold text-white mb-2 flex items-center justify-between">
+                            Security <i class="fas fa-shield-alt text-gray-600"></i>
+                         </h3>
+                         <div class="flex items-center justify-between text-xs mb-2">
+                             <span class="text-gray-400">Encryption</span>
+                             <span class="accent-green">Active</span>
+                         </div>
+                         <div class="flex items-center justify-between text-xs">
+                             <span class="text-gray-400">2FA</span>
+                             <button class="text-gray-400 hover:text-white">Enable</button>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== -->
+    <!-- ADMIN PANEL (Features 91-100) -->
+    <!-- ==================== -->
+    <div id="view_admin" class="hidden pt-20 min-h-screen">
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            <h1 class="text-2xl font-bold text-red-500 mb-8"><i class="fas fa-user-shield mr-2"></i> Admin Control Panel</h1>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Stats -->
+                <div class="card-dark p-6 rounded-sm">
+                    <p class="text-gray-500 text-xs uppercase">Total Users</p>
+                    <p class="text-3xl font-bold text-white">142</p>
+                </div>
+                <div class="card-dark p-6 rounded-sm">
+                    <p class="text-gray-500 text-xs uppercase">Active Subscriptions</p>
+                    <p class="text-3xl font-bold text-white">28</p>
+                </div>
+                <div class="card-dark p-6 rounded-sm">
+                    <p class="text-gray-500 text-xs uppercase">Total Storage Used</p>
+                    <p class="text-3xl font-bold text-white">1.2 TB</p>
+                </div>
+            </div>
+
+            <!-- User Table -->
+            <div class="card-dark mt-8 rounded-sm overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-[#111]">
+                        <tr class="text-gray-500 text-left border-b border-[#222]">
+                            <th class="p-3">Email</th>
+                            <th class="p-3">Role</th>
+                            <th class="p-3">Storage</th>
+                            <th class="p-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-[#111]">
+                            <td class="p-3 text-white">user1@email.com</td>
+                            <td class="p-3"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 text-xs rounded">Pro</span></td>
+                            <td class="p-3 text-gray-400">12 GB</td>
+                            <td class="p-3">
+                                <button class="text-xs text-gray-400 hover:text-white mr-2">Edit</button>
+                                <button class="text-xs text-red-400 hover:text-red-300">Ban</button>
+                            </td>
+                        </tr>
+                        <tr class="border-b border-[#111]">
+                            <td class="p-3 text-white">user2@email.com</td>
+                            <td class="p-3"><span class="px-2 py-0.5 bg-gray-500/20 text-gray-400 text-xs rounded">Free</span></td>
+                            <td class="p-3 text-gray-400">500 MB</td>
+                            <td class="p-3">
+                                <button class="text-xs text-gray-400 hover:text-white mr-2">Edit</button>
+                                <button class="text-xs text-red-400 hover:text-red-300">Ban</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================
+        // 1. Firebase Configuration
+        // ==========================
+        // استبدل البيانات التالية ببيانات مشروعك من Firebase
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // ==========================
+        // 2. UI Navigation Logic
+        // ==========================
+        function showAuthModal() {
+            document.getElementById('auth_modal').classList.remove('hidden');
+        }
+        function closeAuthModal() {
+            document.getElementById('auth_modal').classList.add('hidden');
+        }
+
+        function switchView(viewName) {
+            // Hide all views
+            document.getElementById('view_landing').classList.add('hidden');
+            document.getElementById('view_dashboard').classList.add('hidden');
+            document.getElementById('view_admin').classList.add('hidden');
+            
+            // Show selected view
+            document.getElementById('view_' + viewName).classList.remove('hidden');
+        }
+
+        // ==========================
+        // 3. Authentication System
+        // ==========================
+        function googleLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider).then(() => {
+                closeAuthModal();
+            });
+        }
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                // User Logged In
+                document.getElementById('nav_auth').classList.add('hidden');
+                document.getElementById('nav_user').classList.remove('hidden');
+                document.getElementById('nav_user').classList.add('flex');
+                
+                document.getElementById('user_avatar').src = user.photoURL;
+                document.getElementById('dash_user_name').innerText = user.displayName;
+
+                // Check if Admin (Logic from Firestore)
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                if (userDoc.exists && userDoc.data().role === 'admin') {
+                    document.getElementById('admin_btn_nav').classList.remove('hidden');
+                }
+
+                switchView('dashboard');
+            } else {
+                // User Logged Out
+                document.getElementById('nav_auth').classList.remove('hidden');
+                document.getElementById('nav_user').classList.add('hidden');
+                switchView('landing');
+            }
+        });
+
+        function logout() {
+            auth.signOut();
+        }
+    </script>
+</body>
+</html>
